@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/assets/brand/brand.css">
+  <link rel="stylesheet" href="/assets/brand/brand.css?v=20261127">
   <link rel="stylesheet" href="/notes/admin.css">
-  <script src="/assets/brand/brand.js"></script>
+  <script src="/assets/brand/brand.js?v=20261127"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -28,11 +28,13 @@
       </a>
       <div class="head-end">
         <a class="hide-sm" href="/" target="_blank" rel="noreferrer" style="font-size:13px">View blog &nearr;</a>
-        <div class="seg" role="group" aria-label="Theme">
-          <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
-          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-        </div>
+        <span data-theme-picker>
+          <button type="button" class="theme-trigger" data-theme-trigger aria-label="Theme preference: System" title="Theme preference: System">
+            <svg data-theme-trigger-icon="auto" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            <svg data-theme-trigger-icon="light" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            <svg data-theme-trigger-icon="dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+          </button>
+        </span>
         <button id="logout" class="btn quiet" style="min-height:36px" hidden>Sign out</button>
       </div>
     </div>
