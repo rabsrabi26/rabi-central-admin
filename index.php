@@ -1,4 +1,5 @@
 <?php
+define('RABI_ADMIN', true);
 require_once __DIR__ . '/../private/config.php';
 
 session_name(SESSION_NAME);
@@ -152,6 +153,15 @@ if (($_GET['route'] ?? '') === 'notes-api') {
 
     exit;
 }
+// ---------------------------------------------------------------------------
+// Portfolio API (portfolio/api.php)
+// ---------------------------------------------------------------------------
+
+if (($_GET['route'] ?? '') === 'portfolio-api') {
+    require __DIR__ . '/portfolio/api.php';
+    portfolio_api();
+}
+
 if (($_GET['route'] ?? '') === 'login') {
 
     $state = bin2hex(random_bytes(32));
@@ -316,6 +326,7 @@ function render_header(bool $signedIn): void
             <nav class="head-nav" id="brand-nav" aria-label="Main navigation">
                 <a href="/" aria-current="page">Dashboard</a>
                 <a href="?route=notes">Notes editor</a>
+                <a href="?route=portfolio">Portfolio</a>
             </nav>
 <?php endif; ?>
             <div class="head-end">
@@ -396,6 +407,10 @@ if (!empty($_SESSION['authenticated'])) {
         require __DIR__ . '/notes/editor.php';
         exit;
     }
+    if (($_GET['route'] ?? '') === 'portfolio') {
+        require __DIR__ . '/portfolio/editor.php';
+        exit;
+    }
     $name  = $_SESSION['github_name'] ?? 'Administrator';
     $login = $_SESSION['github_login'] ?? '';
 
@@ -419,30 +434,18 @@ if (!empty($_SESSION['authenticated'])) {
                 <p>Write, edit and publish posts on rabsrabi notes.</p>
                 <div class="bottom"><span>Opens in the blog</span><span class="go">Open editor &rarr;</span></div>
             </a>
-            <article class="card">
-                <div class="top"><span class="tag plain">Portfolio</span><span class="tag spark">Coming soon</span></div>
-                <h4>Portfolio management</h4>
-                <p>Manage your personal portfolio website.</p>
-                <div class="bottom"><span>rabsrabi.com</span></div>
-            </article>
-            <article class="card">
-                <div class="top"><span class="tag plain">Portfolio</span><span class="tag spark">Coming soon</span></div>
-                <h4>Projects &amp; research</h4>
-                <p>Manage projects, publications and research.</p>
-                <div class="bottom"><span>rabsrabi.com</span></div>
-            </article>
-            <article class="card">
-                <div class="top"><span class="tag plain">Portfolio</span><span class="tag spark">Coming soon</span></div>
-                <h4>Education &amp; experience</h4>
-                <p>Manage your academic and professional history.</p>
-                <div class="bottom"><span>rabsrabi.com</span></div>
-            </article>
-            <article class="card">
-                <div class="top"><span class="tag plain">Portfolio</span><span class="tag spark">Coming soon</span></div>
-                <h4>Certifications</h4>
-                <p>Manage your certificates and achievements.</p>
-                <div class="bottom"><span>rabsrabi.com</span></div>
-            </article>
+            <a class="card" href="?route=portfolio">
+                <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
+                <h4>Portfolio updates</h4>
+                <p>Update your experience, education, certifications, training, projects, toolbox and stats.</p>
+                <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
+            </a>
+            <a class="card" href="?route=portfolio&amp;area=details">
+                <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
+                <h4>About &amp; research</h4>
+                <p>Update your About and Research details, or add new ones.</p>
+                <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
+            </a>
             <article class="card">
                 <div class="top"><span class="tag plain">System</span><span class="tag spark">Coming soon</span></div>
                 <h4>System settings</h4>
@@ -456,6 +459,8 @@ if (!empty($_SESSION['authenticated'])) {
         RabsBrand.palette.setItems([
             { group: 'Admin', label: 'Dashboard', hint: '/', href: '/' },
             { group: 'Admin', label: 'Notes editor', hint: 'blog.rabsrabi.com', href: '?route=notes' },
+            { group: 'Admin', label: 'Portfolio updates', hint: 'rabsrabi.com', href: '?route=portfolio' },
+            { group: 'Admin', label: 'About & research', hint: 'rabsrabi.com', href: '?route=portfolio&area=details' },
             { group: 'Admin', label: 'Sign out', hint: '', href: '?route=logout' }
         ]);
     }
