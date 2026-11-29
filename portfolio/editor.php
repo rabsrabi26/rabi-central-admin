@@ -1,4 +1,13 @@
-<?php defined('RABI_ADMIN') || exit(http_response_code(404)); ?>
+<?php
+defined('RABI_ADMIN') || exit(http_response_code(404));
+
+// Two separate editors share this page: routine updates, and the About and Research text.
+$area = ($_GET['area'] ?? '') === 'details' ? 'details' : 'updates';
+[$pageTitle, $pageIntro] = $area === 'details'
+    ? ['About &amp; research', 'Update your About and Research text, or add new cards, tags and results.']
+    : ['Portfolio updates', 'Update your experience, education, certifications, training, projects, toolbox and stats.'];
+$sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($section) => $section['area'] === $area));
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -43,7 +52,7 @@
   </header>
   <main class="shell" id="main">
     <div class="page-heading">
-      <div><div class="eyebrow">Content management</div><h1>Portfolio</h1><p class="subheading">Edit and publish the content of rabsrabi.com.</p></div>
+      <div><div class="eyebrow">Content management</div><h1><?= $pageTitle ?></h1><p class="subheading"><?= $pageIntro ?></p></div>
       <a class="btn" href="/">&larr; Dashboard</a>
     </div>
     <div id="notice" class="notice" role="status" hidden></div>
@@ -63,7 +72,7 @@
       </form>
     </div>
   </main>
-  <script type="application/json" id="schema"><?= json_encode(require __DIR__ . '/schema.php', JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/portfolio/admin.js?v=1"></script>
+  <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  <script src="/portfolio/admin.js?v=3"></script>
 </body>
 </html>

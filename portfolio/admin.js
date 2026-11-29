@@ -108,8 +108,8 @@
       add.type = "button";
       add.addEventListener("click", () => {
         open = blank(options.fields);
-        // New jobs and projects go to the top (newest first); other things go to the end.
-        if (options.noun === "job" || options.noun === "project") items.unshift(open);
+        // Dated entries go to the top (newest first); other things go to the end.
+        if (["job", "qualification", "certification", "training", "project", "research section"].includes(options.noun)) items.unshift(open);
         else items.push(open);
         setDirty(true);
         draw();

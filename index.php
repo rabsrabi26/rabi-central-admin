@@ -436,27 +436,15 @@ if (!empty($_SESSION['authenticated'])) {
             </a>
             <a class="card" href="?route=portfolio">
                 <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
-                <h4>Portfolio management</h4>
-                <p>Edit your introduction, stats, about section and toolbox.</p>
-                <div class="bottom"><span>Portfolio editor</span><span class="go">Open &rarr;</span></div>
+                <h4>Portfolio updates</h4>
+                <p>Update your experience, education, certifications, training, projects, toolbox and stats.</p>
+                <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
             </a>
-            <a class="card" href="?route=portfolio&amp;section=projects">
+            <a class="card" href="?route=portfolio&amp;area=details">
                 <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
-                <h4>Projects &amp; research</h4>
-                <p>Manage projects and research.</p>
-                <div class="bottom"><span>Portfolio editor</span><span class="go">Open &rarr;</span></div>
-            </a>
-            <a class="card" href="?route=portfolio&amp;section=experience">
-                <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
-                <h4>Experience</h4>
-                <p>Manage your jobs and roles.</p>
-                <div class="bottom"><span>Portfolio editor</span><span class="go">Open &rarr;</span></div>
-            </a>
-            <a class="card" href="?route=portfolio&amp;section=education">
-                <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
-                <h4>Education &amp; certifications</h4>
-                <p>Manage your degrees, certificates and training.</p>
-                <div class="bottom"><span>Portfolio editor</span><span class="go">Open &rarr;</span></div>
+                <h4>About &amp; research</h4>
+                <p>Update your About and Research details, or add new ones.</p>
+                <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
             </a>
             <article class="card">
                 <div class="top"><span class="tag plain">System</span><span class="tag spark">Coming soon</span></div>
@@ -471,7 +459,8 @@ if (!empty($_SESSION['authenticated'])) {
         RabsBrand.palette.setItems([
             { group: 'Admin', label: 'Dashboard', hint: '/', href: '/' },
             { group: 'Admin', label: 'Notes editor', hint: 'blog.rabsrabi.com', href: '?route=notes' },
-            { group: 'Admin', label: 'Portfolio management', hint: 'rabsrabi.com', href: '?route=portfolio' },
+            { group: 'Admin', label: 'Portfolio updates', hint: 'rabsrabi.com', href: '?route=portfolio' },
+            { group: 'Admin', label: 'About & research', hint: 'rabsrabi.com', href: '?route=portfolio&area=details' },
             { group: 'Admin', label: 'Sign out', hint: '', href: '?route=logout' }
         ]);
     }
