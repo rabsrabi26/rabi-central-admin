@@ -45,6 +45,8 @@ function portfolio_check($value, array $fields, string $where): array
             $errors[] = $name . ' is required.';
         } elseif ($type === 'number' && !preg_match('/^\d+(\.\d+)?$/D', trim($item))) {
             $errors[] = $name . ' must be a number such as 17 or 99.9.';
+        } elseif ($type === 'email' && !preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/D', $item)) {
+            $errors[] = $name . ' must be an email address.';
         } elseif ($type === 'url' && $item !== '' && !preg_match('~^https?://\S+$~iD', $item)) {
             $errors[] = $name . ' must start with http:// or https://';
         }
@@ -63,6 +65,9 @@ function portfolio_validate($data, array $schema): array
 
     foreach ($schema as $section) {
         foreach ($section['groups'] as $group) {
+            if (!empty($group['optional']) && !property_exists($data, $group['path'][0])) {
+                continue;
+            }
             $target = $data;
             foreach ($group['path'] as $key) {
                 $target = $target instanceof stdClass ? ($target->$key ?? null) : null;

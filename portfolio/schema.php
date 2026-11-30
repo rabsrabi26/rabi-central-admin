@@ -91,6 +91,17 @@ return [
             ]]],
         ]],
     ]],
+    ['id' => 'site', 'area' => 'site', 'label' => 'Site details', 'groups' => [
+        // "optional": publishing the other sections still works if the data file has no "site" block yet.
+        ['path' => ['site'], 'optional' => true, 'fields' => [
+            ['title', 'Page title', 'text', $req + ['help' => 'Shown in the browser tab, search results and shared links.']],
+            ['description', 'Search description', 'area', $req],
+            ['shareDescription', 'Description for shared links', 'area', $req],
+            ['email', 'Email address', 'email', $req],
+            ['linkedin', 'LinkedIn address', 'url', $req],
+            ['github', 'GitHub address', 'url', $req],
+        ]],
+    ]],
     ['id' => 'about', 'area' => 'details', 'label' => 'About', 'groups' => [
         ['path' => ['about'], 'fields' => array_merge($heading, [
             ['cards', 'Cards', 'items', ['noun' => 'card', 'title' => 'title', 'fields' => [

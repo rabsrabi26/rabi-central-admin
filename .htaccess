@@ -3,6 +3,12 @@ Options -Indexes
 
 RewriteEngine On
 
+# The sign-in cookie only works over HTTPS, so send plain HTTP visitors there first.
+# The second condition prevents a loop when a proxy in front of the server handles HTTPS.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://auth.rabsrabi.com%{REQUEST_URI} [R=301,L]
+
 # GitHub OAuth callback
 RewriteRule ^callback/?$ index.php?route=callback [QSA,L]
 

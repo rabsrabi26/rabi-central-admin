@@ -1,11 +1,14 @@
 <?php
 defined('RABI_ADMIN') || exit(http_response_code(404));
 
-// Two separate editors share this page: routine updates, and the About and Research text.
-$area = ($_GET['area'] ?? '') === 'details' ? 'details' : 'updates';
-[$pageTitle, $pageIntro] = $area === 'details'
-    ? ['About &amp; research', 'Update your About and Research text, or add new cards, tags and results.']
-    : ['Portfolio updates', 'Update your experience, education, certifications, training, projects, toolbox and stats.'];
+// Separate editors share this page: routine updates, About and Research, and the site details.
+$areas = [
+    'updates' => ['Portfolio updates', 'Update your experience, education, certifications, training, projects, toolbox and stats.'],
+    'details' => ['About &amp; research', 'Update your About and Research text, or add new cards, tags and results.'],
+    'site' => ['Site details', 'Change your page title, search text, email address and profile links.'],
+];
+$area = is_string($_GET['area'] ?? null) && isset($areas[$_GET['area']]) ? $_GET['area'] : 'updates';
+[$pageTitle, $pageIntro] = $areas[$area];
 $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($section) => $section['area'] === $area));
 ?>
 <!doctype html>
@@ -68,11 +71,11 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
           <span id="save-status" class="hint" aria-live="polite">No unsaved changes.</span>
           <button type="submit" id="save" class="btn primary" disabled>Publish changes</button>
         </div>
-        <p class="hint">Publishing saves to GitHub and rebuilds the page in about a minute (<a href="https://github.com/rabsrabi26/portfolio/actions/workflows/build-page.yml" target="_blank" rel="noreferrer">check build status</a>). Then deploy the portfolio in cPanel to update the live site.</p>
+        <p class="hint">Publishing saves to GitHub and rebuilds the page in about a minute (<a href="https://github.com/rabsrabi26/portfolio/actions/workflows/build-page.yml" target="_blank" rel="noreferrer">check build status</a>). Then <a href="/?route=system">deploy the portfolio</a> to update the live site.</p>
       </form>
     </div>
   </main>
   <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/portfolio/admin.js?v=3"></script>
+  <script src="/portfolio/admin.js?v=5"></script>
 </body>
 </html>
