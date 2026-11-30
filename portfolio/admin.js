@@ -54,7 +54,7 @@
       const rows = value.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 70)), 0);
       input.rows = Math.min(14, Math.max(type === "area" ? 2 : 3, rows + (isList(type) ? 1 : 0)));
     } else {
-      input.type = type === "url" ? "url" : "text";
+      input.type = type === "url" || type === "email" ? type : "text";
       if (type === "number") input.inputMode = "decimal";
       input.value = target[key] || "";
     }
@@ -149,6 +149,7 @@
         const text = String(value ?? "");
         if (options.required && !text.trim()) return name + " is required.";
         if (type === "number" && !/^\d+(\.\d+)?$/.test(text.trim())) return name + " must be a number such as 17 or 99.9.";
+        if (type === "email" && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(text)) return name + " must be an email address.";
         if (type === "url" && text && !/^https?:\/\/\S+$/i.test(text)) return name + " must start with http:// or https://";
       }
     }
@@ -185,7 +186,7 @@
       state.saving = false;
       // Anything typed while the request was running is still unsaved.
       setDirty(JSON.stringify(state.data, null, 2) + "\n" !== content);
-      notice("Saved to GitHub. The page rebuilds in about a minute; then deploy the portfolio in cPanel.", "success");
+      notice("Saved to GitHub. The page rebuilds in about a minute; then deploy the portfolio from System settings.", "success");
     } catch (error) {
       state.saving = false;
       setDirty(true);
@@ -204,6 +205,9 @@
       const result = await api();
       state.data = JSON.parse(result.content);
       state.sha = result.sha;
+      if (schema.some(section => section.groups.some(group => group.path.some(key => !state.data[key])))) {
+        throw new Error("The portfolio repository does not have these settings yet. Merge and build its latest changes first.");
+      }
       const wanted = new URLSearchParams(location.search).get("section");
       state.section = Math.max(0, schema.findIndex(section => section.id === wanted));
       schema.forEach((section, i) => {

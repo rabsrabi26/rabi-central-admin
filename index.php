@@ -3,6 +3,13 @@ define('RABI_ADMIN', true);
 require_once __DIR__ . '/../private/config.php';
 
 session_name(SESSION_NAME);
+// Sign-in cookie: HTTPS only, hidden from scripts, and not sent with requests made by other websites
+// (Lax still allows the return from GitHub). Lifetime, path and domain keep the server's settings.
+session_set_cookie_params([
+    'secure' => true,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
 // Database connection
 $pdo = new PDO(
@@ -162,6 +169,15 @@ if (($_GET['route'] ?? '') === 'portfolio-api') {
     portfolio_api();
 }
 
+// ---------------------------------------------------------------------------
+// Deploy and status API (system/api.php)
+// ---------------------------------------------------------------------------
+
+if (($_GET['route'] ?? '') === 'system-api') {
+    require __DIR__ . '/system/api.php';
+    system_api();
+}
+
 if (($_GET['route'] ?? '') === 'login') {
 
     $state = bin2hex(random_bytes(32));
@@ -265,6 +281,8 @@ if (($_GET['route'] ?? '') === 'callback') {
         $_SESSION['authenticated'] = true;
         $_SESSION['github_login'] = $user['login'];
         $_SESSION['github_name'] = $user['name'] ?? $user['login'];
+        $_SESSION['github_scopes'] = (string) ($tokenData['scope'] ?? '');
+        $_SESSION['signed_in_at'] = time();
 
         header('Location: ' . APP_URL . '/');
         exit;
@@ -327,6 +345,7 @@ function render_header(bool $signedIn): void
                 <a href="/" aria-current="page">Dashboard</a>
                 <a href="?route=notes">Notes editor</a>
                 <a href="?route=portfolio">Portfolio</a>
+                <a href="?route=system">System</a>
             </nav>
 <?php endif; ?>
             <div class="head-end">
@@ -411,6 +430,10 @@ if (!empty($_SESSION['authenticated'])) {
         require __DIR__ . '/portfolio/editor.php';
         exit;
     }
+    if (($_GET['route'] ?? '') === 'system') {
+        require __DIR__ . '/system/page.php';
+        exit;
+    }
     $name  = $_SESSION['github_name'] ?? 'Administrator';
     $login = $_SESSION['github_login'] ?? '';
 
@@ -446,12 +469,12 @@ if (!empty($_SESSION['authenticated'])) {
                 <p>Update your About and Research details, or add new ones.</p>
                 <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
             </a>
-            <article class="card">
-                <div class="top"><span class="tag plain">System</span><span class="tag spark">Coming soon</span></div>
+            <a class="card" href="?route=system">
+                <div class="top"><span class="tag plain">System</span><span>cPanel</span></div>
                 <h4>System settings</h4>
-                <p>Central administration settings.</p>
-                <div class="bottom"><span>auth.rabsrabi.com</span></div>
-            </article>
+                <p>Deploy your sites, edit site details and see your session.</p>
+                <div class="bottom"><span>Deploy, site and session</span><span class="go">Open &rarr;</span></div>
+            </a>
         </section>
     </main>
     <script>
@@ -461,6 +484,8 @@ if (!empty($_SESSION['authenticated'])) {
             { group: 'Admin', label: 'Notes editor', hint: 'blog.rabsrabi.com', href: '?route=notes' },
             { group: 'Admin', label: 'Portfolio updates', hint: 'rabsrabi.com', href: '?route=portfolio' },
             { group: 'Admin', label: 'About & research', hint: 'rabsrabi.com', href: '?route=portfolio&area=details' },
+            { group: 'Admin', label: 'Deploy & status', hint: 'System settings', href: '?route=system' },
+            { group: 'Admin', label: 'Site details', hint: 'System settings', href: '?route=portfolio&area=site' },
             { group: 'Admin', label: 'Sign out', hint: '', href: '?route=logout' }
         ]);
     }
