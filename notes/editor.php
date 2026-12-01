@@ -123,6 +123,6 @@
       </div>
     </section>
   </main>
-  <script src="/notes/admin.js"></script>
+  <script src="/notes/admin.js?v=20261201-mathfix"></script>
 </body>
 </html>
