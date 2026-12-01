@@ -242,7 +242,7 @@
         button.type = "button";
         button.dataset.version = version.sha;
         button.append(
-          element("strong", "", version.message.split("\\n")[0]),
+          element("strong", "", version.message.split("\n")[0]),
           element("span", "", historyDate(version.date) + " · " + version.author)
         );
         button.addEventListener("click", () => inspectVersion(version));
@@ -272,7 +272,7 @@
       const changed = changedSections(previousData, selectedData);
       const detail = $("history-detail");
       detail.replaceChildren();
-      detail.appendChild(element("h3", "", version.message.split("\\n")[0]));
+      detail.appendChild(element("h3", "", version.message.split("\n")[0]));
       const meta = element("div", "history-meta");
       meta.append(
         element("span", "", historyDate(version.date)),
