@@ -58,7 +58,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
     </div>
     <div id="notice" class="notice" role="status" hidden></div>
     <p id="loading" class="hint">Loading your portfolio&hellip;</p>
-    <div class="mobile-workspace-tabs" role="group" aria-label="Workspace view">
+    <div class="mobile-workspace-tabs" id="workspace-tabs" hidden role="group" aria-label="Workspace view">
       <button type="button" class="btn active" data-workspace-view="editor" aria-pressed="true">Editor</button>
       <button type="button" class="btn" data-workspace-view="preview" aria-pressed="false">Preview</button>
     </div>
