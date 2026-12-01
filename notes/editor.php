@@ -101,6 +101,8 @@
               <button type="button" data-command="formatBlock" data-value="pre" title="Code block">&lt;/&gt;</button>
               <span class="toolbar-divider"></span>
               <button type="button" id="insert-link" title="Insert link">Link</button>
+              <button type="button" id="insert-inline-math" title="Insert inline LaTeX">ƒ(x)</button>
+              <button type="button" id="insert-equation" title="Insert a display equation">Σ Equation</button>
               <span class="toolbar-divider"></span>
               <button type="button" id="upload-image" title="Upload an image from your computer">Upload image</button>
               <button type="button" id="insert-image-url" title="Insert an image from a URL">Image URL</button>
