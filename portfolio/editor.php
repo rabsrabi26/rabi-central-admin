@@ -26,7 +26,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/assets/brand/brand.css?v=20261127">
   <link rel="stylesheet" href="/notes/admin.css">
-  <link rel="stylesheet" href="/portfolio/admin.css?v=20261201-sections-grid">
+  <link rel="stylesheet" href="/portfolio/admin.css?v=20261201-draft-publish">
   <script src="/assets/brand/brand.js?v=20261127"></script>
 </head>
 <body data-portfolio-area="<?= htmlspecialchars($area, ENT_QUOTES, 'UTF-8') ?>">
@@ -84,7 +84,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
       </form>
       <aside class="preview-panel" id="preview-panel" aria-label="Portfolio preview">
         <div class="preview-heading">
-          <div><strong>Live content preview</strong><span class="hint">Updates as you edit · not published</span></div>
+          <div><strong>Portfolio preview</strong><span class="hint">Shows your current edits · not published</span></div>
           <div class="preview-actions">
             <button type="button" class="btn preview-device active" data-preview-device="desktop" aria-pressed="true">Desktop</button>
             <button type="button" class="btn preview-device" data-preview-device="tablet" aria-pressed="false">Tablet</button>
@@ -95,11 +95,11 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
         <div class="preview-stage" id="preview-stage" data-device="desktop">
           <iframe id="portfolio-preview" title="Preview of the selected portfolio section" sandbox="allow-same-origin" loading="lazy"></iframe>
         </div>
-        <p class="hint preview-footnote">Preview uses your current editor data and portfolio styling. It does not change the live website.</p>
+        <p class="hint preview-footnote">Preview shows your current editor data and portfolio styling. Changes reach the live site only after you publish and deploy.</p>
       </aside>
     </div>
   </main>
   <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/portfolio/admin.js?v=7"></script>
+  <script src="/portfolio/admin.js?v=8"></script>
 </body>
 </html>
