@@ -63,7 +63,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
     <?php if ($area === 'updates'): ?>
     <section class="history-panel" id="history-panel" hidden aria-labelledby="history-title">
       <div class="history-head">
-        <div><div class="eyebrow">GitHub versions</div><h2 id="history-title">Revision history</h2><p class="hint">Each successful portfolio publish is saved as a version. Older versions remain available after a restore.</p></div>
+        <div><div class="eyebrow">GitHub versions</div><h2 id="history-title">Revision history</h2><p class="hint">The latest 100 saved versions are listed here. Restoring an older version creates a new revision; it never removes later versions.</p></div>
         <button type="button" class="btn" id="history-close">Close</button>
       </div>
       <p class="hint" id="history-loading">Loading saved versions…</p>
