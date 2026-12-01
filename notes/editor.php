@@ -16,6 +16,18 @@
   <link rel="stylesheet" href="/assets/brand/brand.css?v=20261127">
   <link rel="stylesheet" href="/notes/admin.css">
   <script src="/assets/brand/brand.js?v=20261127"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -89,6 +101,8 @@
               <button type="button" data-command="formatBlock" data-value="pre" title="Code block">&lt;/&gt;</button>
               <span class="toolbar-divider"></span>
               <button type="button" id="insert-link" title="Insert link">Link</button>
+              <button type="button" id="insert-inline-math" title="Insert inline LaTeX">ƒ(x)</button>
+              <button type="button" id="insert-equation" title="Insert a display equation">Σ Equation</button>
               <span class="toolbar-divider"></span>
               <button type="button" id="upload-image" title="Upload an image from your computer">Upload image</button>
               <button type="button" id="insert-image-url" title="Insert an image from a URL">Image URL</button>
