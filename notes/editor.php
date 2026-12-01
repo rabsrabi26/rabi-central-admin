@@ -39,7 +39,8 @@
         <span class="sub">/ notes editor</span>
       </a>
       <div class="head-end">
-        <a class="hide-sm" href="/" target="_blank" rel="noreferrer" style="font-size:13px">View blog &nearr;</a>
+        <a class="btn quiet" href="/" style="min-height:36px;font-size:13px">&larr; Back to dashboard</a>
+        <a class="hide-sm" href="https://blog.rabsrabi.com/" target="_blank" rel="noreferrer" style="font-size:13px">View blog &nearr;</a>
         <span data-theme-picker>
           <button type="button" class="theme-trigger" data-theme-trigger aria-label="Theme preference: System" title="Theme preference: System">
             <svg data-theme-trigger-icon="auto" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
