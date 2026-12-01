@@ -141,13 +141,13 @@
       return '<div class="pv-group"><h3>' + htmlEscape(label) + '</h3>' + items.map((item, index) => {
         const title = item?.[options.title] || options.noun || ("Item " + (index + 1));
         const body = options.fields.map(field => previewField(field, item)).join("");
-        return '<article class="pv-card"><h4>' + previewRich(title) + '</h4>' + body + '</article>';
+        return '<article class="card rv pv-card"><h4>' + previewRich(title) + '</h4>' + body + '</article>';
       }).join("") + '</div>';
     }
     if (type === "tags" || type === "lines") {
       const rows = Array.isArray(value) ? value : [];
       if (!rows.length) return "";
-      if (type === "tags") return '<div class="pv-tags">' + rows.map(v => '<span>' + previewRich(v) + '</span>').join("") + '</div>';
+      if (type === "tags") return '<div class="tags pv-tags">' + rows.map(v => '<span class="tag">' + previewRich(v) + '</span>').join("") + '</div>';
       return '<ul>' + rows.map(v => '<li>' + previewRich(v) + '</li>').join("") + '</ul>';
     }
     const text = String(value ?? "").trim();
@@ -304,6 +304,7 @@
       });
       renderSection();
       $("workspace").hidden = false;
+      $("workspace-tabs").hidden = false;
     } catch (error) {
       notice(error.message, "error");
     } finally {
