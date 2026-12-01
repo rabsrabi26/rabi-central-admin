@@ -63,6 +63,7 @@ textarea { resize: vertical; line-height: 1.6; }
 .rich-editor img, .preview img { display: block; max-width: 100%; height: auto; margin: 18px auto; border-radius: var(--r-sm); }
 .rich-editor img { cursor: pointer; }
 .rich-editor img.selected-image { outline: 3px solid var(--signal); outline-offset: 4px; }
+.preview mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .35em 0; }
 .image-help { margin: 7px 0 14px; }
 
 .save-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
