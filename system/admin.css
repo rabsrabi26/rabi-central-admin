@@ -20,3 +20,31 @@
 .part { font-size: 20px; margin: 0 0 14px; }
 .sites.more { margin-top: 18px; }
 .sites.more .message { color: var(--muted); margin: 12px 0 18px; }
+
+
+/* Keep all System settings cards aligned in consistent grid rows. */
+.sites {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+.site {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100%;
+}
+.site dl {
+  width: 100%;
+  flex: 1 1 auto;
+}
+.site > .btn {
+  margin-top: auto;
+}
+.sites.more .site {
+  min-height: 100%;
+}
+@media (max-width: 760px) {
+  .sites { grid-template-columns: minmax(0, 1fr); }
+  .site { min-height: 0; }
+}
