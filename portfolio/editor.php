@@ -80,11 +80,12 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
           <div><strong>Live content preview</strong><span class="hint">Updates as you edit · not published</span></div>
           <div class="preview-actions">
             <button type="button" class="btn preview-device active" data-preview-device="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="btn preview-device" data-preview-device="tablet" aria-pressed="false">Tablet</button>
             <button type="button" class="btn preview-device" data-preview-device="mobile" aria-pressed="false">Mobile</button>
             <a class="btn" href="https://rabsrabi.com/" target="_blank" rel="noreferrer">Live site ↗</a>
           </div>
         </div>
-        <div class="preview-stage" id="preview-stage">
+        <div class="preview-stage" id="preview-stage" data-device="desktop">
           <iframe id="portfolio-preview" title="Preview of the selected portfolio section" sandbox="allow-same-origin" loading="lazy"></iframe>
         </div>
         <p class="hint preview-footnote">Preview uses your current editor data and portfolio styling. It does not change the live website.</p>

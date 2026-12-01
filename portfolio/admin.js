@@ -233,7 +233,7 @@
     });
   }));
   document.querySelectorAll("[data-preview-device]").forEach(button => button.addEventListener("click", () => {
-    $("preview-stage").classList.toggle("is-mobile", button.dataset.previewDevice === "mobile");
+    $("preview-stage").dataset.device = button.dataset.previewDevice;
     document.querySelectorAll("[data-preview-device]").forEach(tab => {
       const active = tab === button;
       tab.classList.toggle("active", active);
