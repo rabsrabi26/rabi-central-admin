@@ -321,6 +321,11 @@
       syncEditor();
       preview.innerHTML = $("body").value;
       preview.hidden = false;
+      if (window.MathJax?.startup?.promise) {
+        window.MathJax.startup.promise
+          .then(() => window.MathJax.typesetPromise([preview]))
+          .catch(error => console.error("MathJax preview rendering failed:", error));
+      }
       $("rich-editor").hidden = true;
       $("preview-toggle").textContent = "Back to editor";
     } else {
