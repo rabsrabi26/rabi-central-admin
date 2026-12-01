@@ -56,6 +56,9 @@ function portfolio_history_api(): void
 
     $base = 'https://api.github.com/repos/rabsrabi26/portfolio';
     $version = $_GET['version'] ?? '';
+    if (!is_string($version)) {
+        portfolio_history_reply(400, ['error' => 'Invalid history version.']);
+    }
 
     if ($version !== '') {
         if (!preg_match('/^[a-f0-9]{40}$/iD', $version)) {
@@ -74,7 +77,7 @@ function portfolio_history_api(): void
     }
 
     $commits = portfolio_history_request(
-        $base . '/commits?path=data%2Fportfolio.json&per_page=30'
+        $base . '/commits?path=data%2Fportfolio.json&per_page=100'
     );
     $items = [];
     foreach ($commits as $item) {
