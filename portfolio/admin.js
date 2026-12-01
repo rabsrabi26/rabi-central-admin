@@ -90,7 +90,7 @@
           const button = element("button", "btn " + extra, text);
           button.type = "button";
           button.disabled = disabled;
-          button.addEventListener("click", () => { if (run() !== false) { setDirty(true); draw(); } });
+          button.addEventListener("click", () => { if (run() !== false) { setDirty(true); draw(); renderPreview(); } });
           actions.appendChild(button);
         };
         const move = to => { open = item; items.splice(index, 1); items.splice(to, 0, item); };
@@ -113,6 +113,7 @@
         else items.push(open);
         setDirty(true);
         draw();
+        renderPreview();
       });
       group.appendChild(add);
     }
