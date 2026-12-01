@@ -5,6 +5,15 @@
   const LOCAL_KEY = "rabinotes-local-posts-v1";
   const $ = id => document.getElementById(id);
   const state = { posts: [], sha: null, selected: null, isNew: false };
+  const mathJaxScript = document.querySelector('script[src*="tex-chtml.js"]');
+  const mathJaxLoaded = window.MathJax?.startup?.promise
+    ? Promise.resolve()
+    : mathJaxScript
+      ? new Promise((resolve, reject) => {
+          mathJaxScript.addEventListener("load", resolve, { once: true });
+          mathJaxScript.addEventListener("error", () => reject(new Error("MathJax could not load. Check your internet connection or content blocker.")), { once: true });
+        })
+      : Promise.reject(new Error("MathJax script was not found on this page."));
 
   function notice(message, type = "") {
     const el = $("notice");
@@ -165,12 +174,20 @@
       syncEditor();
     });
   });
+  // Preserve the editor selection when a toolbar button receives the pointer.
+  ["insert-inline-math", "insert-equation"].forEach(id => {
+    $(id).addEventListener("mousedown", event => {
+      event.preventDefault();
+      rememberEditorSelection();
+    });
+  });
+
   function insertMathSource(source) {
     const editor = $("rich-editor");
     restoreEditorSelection();
     const selection = window.getSelection();
-    if (selection && selection.rangeCount && editorContains(selection.anchorNode)) {
-      const range = selection.getRangeAt(0);
+    const range = selection && selection.rangeCount ? selection.getRangeAt(0) : null;
+    if (range && editorContains(range.startContainer) && editorContains(range.endContainer)) {
       range.deleteContents();
       const node = document.createTextNode(source);
       range.insertNode(node);
@@ -183,20 +200,21 @@
     }
     syncEditor();
     editor.focus();
+    rememberEditorSelection();
   }
 
   $("insert-inline-math").addEventListener("click", () => {
-    rememberEditorSelection();
     const latex = prompt("Enter an inline LaTeX expression (without delimiters):", "P_T");
     if (latex === null || !latex.trim()) return;
     insertMathSource(" \\(" + latex.trim() + "\\) ");
+    notice("Inline equation inserted. Select Preview to check its rendering.", "success");
   });
 
   $("insert-equation").addEventListener("click", () => {
-    rememberEditorSelection();
-    const latex = prompt("Enter a display LaTeX equation (without $ delimiters):", "\\text{Link Margin (dB)} = P_T - P_R");
+    const latex = prompt("Enter a display LaTeX equation (without delimiters):", "\\text{Link Margin (dB)} = P_T - P_R");
     if (latex === null || !latex.trim()) return;
-    insertMathSource("\\n\\n$\\n" + latex.trim() + "\\n$\\n\\n");
+    insertMathSource("\n\n$$\n" + latex.trim() + "\n$$\n\n");
+    notice("Display equation inserted. Select Preview to check its rendering.", "success");
   });
 
   $("insert-link").addEventListener("click", () => {
@@ -349,23 +367,23 @@
   });
   $("rich-editor").addEventListener("input", syncEditor);
 
-  $("preview-toggle").addEventListener("click", () => {
+  $("preview-toggle").addEventListener("click", async () => {
     const preview = $("preview");
     if (preview.hidden) {
       syncEditor();
       if (window.MathJax?.typesetClear) window.MathJax.typesetClear([preview]);
       preview.innerHTML = $("body").value;
       preview.hidden = false;
-      if (window.MathJax?.startup?.promise) {
-        window.MathJax.startup.promise
-          .then(() => window.MathJax.typesetPromise([preview]))
-          .catch(error => {
-            console.error("MathJax preview rendering failed:", error);
-            notice("Math rendering could not load. Check your internet connection and try Preview again.", "error");
-          });
-      }
       $("rich-editor").hidden = true;
       $("preview-toggle").textContent = "Back to editor";
+      try {
+        await mathJaxLoaded;
+        await window.MathJax.startup.promise;
+        await window.MathJax.typesetPromise([preview]);
+      } catch (error) {
+        console.error("MathJax preview rendering failed:", error);
+        notice("Equation rendering failed: " + error.message, "error");
+      }
     } else {
       preview.hidden = true;
       $("rich-editor").hidden = false;
