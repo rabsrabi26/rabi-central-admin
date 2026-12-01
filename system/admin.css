@@ -1,7 +1,7 @@
 /* Deploy and status page: additions to /notes/admin.css. */
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; align-items: start; }
-.site, .setup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px; min-width: 0; }
+.sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.site, .setup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px; min-width: 0; box-sizing: border-box; }
 .setup { margin-bottom: 18px; }
 .setup h2 { font-size: 20px; margin: 0 0 10px; }
 .setup ol { padding-left: 22px; }
@@ -21,30 +21,13 @@
 .sites.more { margin-top: 18px; }
 .sites.more .message { color: var(--muted); margin: 12px 0 18px; }
 
-
-/* Keep all System settings cards aligned in consistent grid rows. */
-.sites {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  align-items: stretch;
-  grid-auto-rows: 1fr;
-}
-.site {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 100%;
-}
-.site dl {
-  width: 100%;
-  flex: 1 1 auto;
-}
-.site > .btn {
-  margin-top: auto;
-}
-.sites.more .site {
-  min-height: 100%;
-}
+/* Equal-height cards within each desktop row; keep actions aligned at the bottom. */
+.sites { grid-auto-rows: 1fr; }
+.site { display: flex; flex-direction: column; align-items: stretch; height: 100%; }
+.site dl { width: 100%; flex: 1 1 auto; }
+.site > .btn { margin-top: auto; }
+.site > .message { flex: 1 1 auto; }
 @media (max-width: 760px) {
-  .sites { grid-template-columns: minmax(0, 1fr); }
-  .site { min-height: 0; }
+  .sites { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .site { height: auto; min-height: 0; }
 }
