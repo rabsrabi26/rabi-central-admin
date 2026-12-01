@@ -110,6 +110,6 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
     </div>
   </main>
   <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/portfolio/admin.js?v=6"></script>
+  <script src="/portfolio/admin.js?v=7"></script>
 </body>
 </html>
