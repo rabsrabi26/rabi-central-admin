@@ -58,7 +58,11 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
     </div>
     <div id="notice" class="notice" role="status" hidden></div>
     <p id="loading" class="hint">Loading your portfolio&hellip;</p>
-    <div class="workspace" id="workspace" hidden>
+    <div class="mobile-workspace-tabs" role="group" aria-label="Workspace view">
+      <button type="button" class="btn active" data-workspace-view="editor" aria-pressed="true">Editor</button>
+      <button type="button" class="btn" data-workspace-view="preview" aria-pressed="false">Preview</button>
+    </div>
+    <div class="workspace" id="workspace" data-mobile-view="editor" hidden>
       <aside class="post-list-panel">
         <div class="list-heading"><strong>Sections</strong></div>
         <nav id="section-list" class="post-list" aria-label="Portfolio sections"></nav>
@@ -71,6 +75,20 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
         </div>
         <p class="hint">Publishing saves to GitHub and rebuilds the page in about a minute (<a href="https://github.com/rabsrabi26/portfolio/actions/workflows/build-page.yml" target="_blank" rel="noreferrer">check build status</a>). Then <a href="/?route=system">deploy the portfolio</a> to update the live site.</p>
       </form>
+      <aside class="preview-panel" id="preview-panel" aria-label="Portfolio preview">
+        <div class="preview-heading">
+          <div><strong>Live content preview</strong><span class="hint">Updates as you edit · not published</span></div>
+          <div class="preview-actions">
+            <button type="button" class="btn preview-device active" data-preview-device="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" class="btn preview-device" data-preview-device="mobile" aria-pressed="false">Mobile</button>
+            <a class="btn" href="https://rabsrabi.com/" target="_blank" rel="noreferrer">Live site ↗</a>
+          </div>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <iframe id="portfolio-preview" title="Preview of the selected portfolio section" sandbox="allow-same-origin" loading="lazy"></iframe>
+        </div>
+        <p class="hint preview-footnote">Preview uses your current editor data and portfolio styling. It does not change the live website.</p>
+      </aside>
     </div>
   </main>
   <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
