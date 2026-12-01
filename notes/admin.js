@@ -165,6 +165,40 @@
       syncEditor();
     });
   });
+  function insertMathSource(source) {
+    const editor = $("rich-editor");
+    restoreEditorSelection();
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editorContains(selection.anchorNode)) {
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      const node = document.createTextNode(source);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    } else {
+      editor.appendChild(document.createTextNode(source));
+    }
+    syncEditor();
+    editor.focus();
+  }
+
+  $("insert-inline-math").addEventListener("click", () => {
+    rememberEditorSelection();
+    const latex = prompt("Enter an inline LaTeX expression (without delimiters):", "P_T");
+    if (latex === null || !latex.trim()) return;
+    insertMathSource(" \\(" + latex.trim() + "\\) ");
+  });
+
+  $("insert-equation").addEventListener("click", () => {
+    rememberEditorSelection();
+    const latex = prompt("Enter a display LaTeX equation (without $ delimiters):", "\\text{Link Margin (dB)} = P_T - P_R");
+    if (latex === null || !latex.trim()) return;
+    insertMathSource("\\n\\n$\\n" + latex.trim() + "\\n$\\n\\n");
+  });
+
   $("insert-link").addEventListener("click", () => {
     const url = prompt("Enter the link URL (including https://):");
     if (!url) return;
@@ -319,12 +353,16 @@
     const preview = $("preview");
     if (preview.hidden) {
       syncEditor();
+      if (window.MathJax?.typesetClear) window.MathJax.typesetClear([preview]);
       preview.innerHTML = $("body").value;
       preview.hidden = false;
       if (window.MathJax?.startup?.promise) {
         window.MathJax.startup.promise
           .then(() => window.MathJax.typesetPromise([preview]))
-          .catch(error => console.error("MathJax preview rendering failed:", error));
+          .catch(error => {
+            console.error("MathJax preview rendering failed:", error);
+            notice("Math rendering could not load. Check your internet connection and try Preview again.", "error");
+          });
       }
       $("rich-editor").hidden = true;
       $("preview-toggle").textContent = "Back to editor";
