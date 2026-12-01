@@ -82,7 +82,8 @@
     }
     if (!confirm("A saved Portfolio Updates draft was found on this browser. Load it into the editor? It will not be published automatically.")) return;
     if (draft.baseSha !== remoteSha) {
-      if (!confirm("The portfolio on GitHub has changed since this draft was saved. Loading it may cause a publish conflict. Continue anyway?")) return;
+      notice("A saved draft exists, but the portfolio has changed on GitHub since it was created. The draft was kept safely and was not loaded, to prevent overwriting newer content. Reconcile it against the current portfolio before publishing.", "error");
+      return;
     }
     state.data = draft.data;
     state.draftSaved = true;
