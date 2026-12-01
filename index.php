@@ -460,13 +460,7 @@ if (!empty($_SESSION['authenticated'])) {
             <a class="card" href="?route=portfolio">
                 <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
                 <h4>Portfolio updates</h4>
-                <p>Update your experience, education, certifications, training, projects, toolbox and stats.</p>
-                <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
-            </a>
-            <a class="card" href="?route=portfolio&amp;area=details">
-                <div class="top"><span class="tag">Live</span><span>rabsrabi.com</span></div>
-                <h4>About &amp; research</h4>
-                <p>Update your About and Research details, or add new ones.</p>
+                <p>Manage About, Research, experience, education, projects, certifications, training, toolbox and stats.</p>
                 <div class="bottom"><span>Portfolio editor</span><span class="go">Open editor &rarr;</span></div>
             </a>
             <a class="card" href="?route=system">
@@ -483,7 +477,6 @@ if (!empty($_SESSION['authenticated'])) {
             { group: 'Admin', label: 'Dashboard', hint: '/', href: '/' },
             { group: 'Admin', label: 'Notes editor', hint: 'blog.rabsrabi.com', href: '?route=notes' },
             { group: 'Admin', label: 'Portfolio updates', hint: 'rabsrabi.com', href: '?route=portfolio' },
-            { group: 'Admin', label: 'About & research', hint: 'rabsrabi.com', href: '?route=portfolio&area=details' },
             { group: 'Admin', label: 'Deploy & status', hint: 'System settings', href: '?route=system' },
             { group: 'Admin', label: 'Site details', hint: 'System settings', href: '?route=portfolio&area=site' },
             { group: 'Admin', label: 'Sign out', hint: '', href: '?route=logout' }

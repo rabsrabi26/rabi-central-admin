@@ -1,14 +1,12 @@
 <?php
 defined('RABI_ADMIN') || exit(http_response_code(404));
 
-// Separate editors share this page: routine updates, About and Research, and the site details.
-$areas = [
-    'updates' => ['Portfolio updates', 'Update your experience, education, certifications, training, projects, toolbox and stats.'],
-    'details' => ['About &amp; research', 'Update your About and Research text, or add new cards, tags and results.'],
-    'site' => ['Site details', 'Change your page title, search text, email address and profile links.'],
-];
-$area = is_string($_GET['area'] ?? null) && isset($areas[$_GET['area']]) ? $_GET['area'] : 'updates';
-[$pageTitle, $pageIntro] = $areas[$area];
+// Portfolio content is managed together; technical site metadata remains a separate system setting.
+$area = ($_GET['area'] ?? '') === 'site' ? 'site' : 'updates';
+$pageTitle = $area === 'site' ? 'Site details' : 'Portfolio updates';
+$pageIntro = $area === 'site'
+  ? 'Change your page title, search description, email address and profile links.'
+  : 'Manage About, Research, experience, education, projects, publications and the rest of your portfolio content.';
 $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($section) => $section['area'] === $area));
 ?>
 <!doctype html>
