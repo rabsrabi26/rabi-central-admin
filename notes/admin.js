@@ -213,7 +213,7 @@
   $("insert-equation").addEventListener("click", () => {
     const latex = prompt("Enter a display LaTeX equation (without delimiters):", "\\text{Link Margin (dB)} = P_T - P_R");
     if (latex === null || !latex.trim()) return;
-    insertMathSource("\n\n$\n" + latex.trim() + "\n$\n\n");
+    insertMathSource("\n\n$$\n" + latex.trim() + "\n$$\n\n");
     notice("Display equation inserted. Select Preview to check its rendering.", "success");
   });
 
