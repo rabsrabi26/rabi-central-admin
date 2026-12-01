@@ -29,7 +29,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
   <link rel="stylesheet" href="/portfolio/admin.css?v=20261201-sections-grid">
   <script src="/assets/brand/brand.js?v=20261127"></script>
 </head>
-<body>
+<body data-portfolio-area="<?= htmlspecialchars($area, ENT_QUOTES, 'UTF-8') ?>">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-head">
     <div class="wrap head-in">
@@ -70,10 +70,17 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
       <form class="editor-panel" id="portfolio-form" novalidate>
         <div id="fields"></div>
         <div class="save-row">
-          <span id="save-status" class="hint" aria-live="polite">No unsaved changes.</span>
-          <button type="submit" id="save" class="btn primary" disabled>Publish changes</button>
+          <span id="save-status" class="hint" aria-live="polite">No unpublished changes.</span>
+          <?php if ($area === 'updates'): ?>
+          <div class="publish-actions">
+            <button type="button" id="save-draft" class="btn" disabled>Save draft</button>
+            <button type="submit" id="publish" class="btn primary" disabled>Publish to portfolio</button>
+          </div>
+          <?php else: ?>
+          <button type="submit" id="publish" class="btn primary" disabled>Publish changes</button>
+          <?php endif; ?>
         </div>
-        <p class="hint">Publishing saves to GitHub and rebuilds the page in about a minute (<a href="https://github.com/rabsrabi26/portfolio/actions/workflows/build-page.yml" target="_blank" rel="noreferrer">check build status</a>). Then <a href="/?route=system">deploy the portfolio</a> to update the live site.</p>
+        <p class="hint">Publishing sends approved changes to GitHub and starts a site rebuild (<a href="https://github.com/rabsrabi26/portfolio/actions/workflows/build-page.yml" target="_blank" rel="noreferrer">check build status</a>). Then <a href="/?route=system">deploy the portfolio</a> to update the live site.</p>
       </form>
       <aside class="preview-panel" id="preview-panel" aria-label="Portfolio preview">
         <div class="preview-heading">
@@ -93,6 +100,6 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
     </div>
   </main>
   <script type="application/json" id="schema"><?= json_encode($sections, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/portfolio/admin.js?v=6"></script>
+  <script src="/portfolio/admin.js?v=7"></script>
 </body>
 </html>
