@@ -102,7 +102,7 @@ return [
             ['github', 'GitHub address', 'url', $req],
         ]],
     ]],
-    ['id' => 'about', 'area' => 'details', 'label' => 'About', 'groups' => [
+    ['id' => 'about', 'area' => 'updates', 'label' => 'About', 'groups' => [
         ['path' => ['about'], 'fields' => array_merge($heading, [
             ['cards', 'Cards', 'items', ['noun' => 'card', 'title' => 'title', 'fields' => [
                 ['title', 'Title', 'text', $req],
@@ -111,7 +111,7 @@ return [
             $tags,
         ])],
     ]],
-    ['id' => 'research', 'area' => 'details', 'label' => 'Research', 'groups' => [
+    ['id' => 'research', 'area' => 'updates', 'label' => 'Research', 'groups' => [
         ['path' => ['research'], 'fields' => [
             ['studies', 'Research sections (newest first)', 'items', ['noun' => 'research section', 'title' => 'heading', 'fields' => array_merge($heading, [
                 ['cards', 'Cards', 'items', ['noun' => 'card', 'title' => 'title', 'fields' => [
