@@ -292,12 +292,11 @@
       const previewButton = element("button", "btn", "Preview selected version");
       previewButton.type = "button";
       previewButton.addEventListener("click", () => {
-        renderPreview(selectedData, state.section);
-        frame.srcdoc = $("portfolio-preview").srcdoc;
+        frame.srcdoc = buildHistoryPreview(selectedData, state.section);
       });
       const restoreButton = element("button", "btn primary", "Restore this version");
       restoreButton.type = "button";
-      restoreButton.disabled = version.sha === state.sha;
+      restoreButton.disabled = JSON.stringify(selectedData) === JSON.stringify(state.data);
       restoreButton.addEventListener("click", () => {
         if (state.dirty && !confirm("You have unpublished edits. Discard them and load this historical version?")) return;
         if (!confirm("Load this older version into the editor? It will not publish immediately. You can review it and publish it as a new revision.")) return;
@@ -427,7 +426,7 @@
       setDirty(true);
       notice(error.message, "error");
     } finally {
-      $("save").textContent = "Publish changes";
+      $("save").textContent = state.restoreFrom ? "Publish restored version" : "Publish changes";
     }
   });
 
