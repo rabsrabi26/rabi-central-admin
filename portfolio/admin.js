@@ -2,7 +2,9 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const schema = JSON.parse($("schema").textContent);
-  const state = { data: null, sha: null, section: 0, dirty: false, saving: false };
+  const state = { data: null, originalData: null, sha: null, section: 0, dirty: false, draftSaved: false, saving: false };
+  const draftEnabled = document.body.dataset.portfolioArea === "updates";
+  const draftKey = "rabi-portfolio-updates-draft-v1";
 
   function notice(message, type = "") {
     const el = $("notice");
@@ -31,8 +33,60 @@
 
   function setDirty(dirty) {
     state.dirty = dirty;
-    $("save").disabled = !dirty || state.saving;
-    $("save-status").textContent = dirty ? "You have unsaved changes." : "No unsaved changes.";
+    if (dirty) state.draftSaved = false;
+    $("publish").disabled = !dirty || state.saving;
+    $("save-draft").disabled = !dirty || state.saving;
+    $("save-status").textContent = dirty
+      ? (state.draftSaved ? "Draft saved in this browser." : "Unpublished changes.")
+      : "No unpublished changes.";
+  }
+
+  function changedSectionLabels(before, after) {
+    return schema.filter(section => section.groups.some(group => {
+      const read = (data) => group.path.reduce((value, key) => value?.[key], data);
+      return JSON.stringify(read(before)) !== JSON.stringify(read(after));
+    })).map(section => section.label);
+  }
+
+  function saveDraft() {
+    if (!draftEnabled || !state.dirty || state.saving) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({
+        baseSha: state.sha,
+        data: state.data,
+        savedAt: new Date().toISOString()
+      }));
+      state.draftSaved = true;
+      $("save-status").textContent = "Draft saved in this browser.";
+      $("save-draft").textContent = "Draft saved ✓";
+      notice("Draft saved on this browser only. It has not been sent to GitHub or published.", "success");
+    } catch (error) {
+      notice("Could not save the draft in this browser. Check available site storage and try again.", "error");
+    }
+  }
+
+  function restoreLocalDraft(remoteSha) {
+    if (!draftEnabled) return;
+    let draft;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      draft = JSON.parse(raw);
+      if (!draft || !draft.data || !draft.baseSha) throw new Error("Invalid draft");
+    } catch (_) {
+      try { localStorage.removeItem(draftKey); } catch (_) {}
+      return;
+    }
+    if (!confirm("A saved Portfolio Updates draft was found on this browser. Load it into the editor? It will not be published automatically.")) return;
+    if (draft.baseSha !== remoteSha) {
+      if (!confirm("The portfolio on GitHub has changed since this draft was saved. Loading it may cause a publish conflict. Continue anyway?")) return;
+    }
+    state.data = draft.data;
+    state.draftSaved = true;
+    setDirty(JSON.stringify(state.data) !== JSON.stringify(state.originalData));
+    state.draftSaved = true;
+    $("save-status").textContent = "Saved draft loaded · " + new Date(draft.savedAt).toLocaleString();
+    notice("Draft loaded. Review the preview before publishing.", "success");
   }
 
   const isList = type => type === "tags" || type === "lines";
@@ -241,6 +295,8 @@
     });
   }));
 
+  $("save-draft")?.addEventListener("click", saveDraft);
+
   $("portfolio-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (!state.dirty || state.saving) return;
@@ -257,10 +313,15 @@
       }
     }
 
+    const changed = changedSectionLabels(state.originalData, state.data);
+    const summary = changed.length ? changed.map(label => "• " + label).join("\\n") : "• Portfolio content";
+    if (!confirm("Publish these changes to your live portfolio?\\n\\nChanged sections:\\n" + summary + "\\n\\nThis will update the portfolio repository on GitHub.")) return;
+
     const content = JSON.stringify(state.data, null, 2) + "\n";
     state.saving = true;
-    $("save").disabled = true;
-    $("save").textContent = "Publishing…";
+    $("publish").disabled = true;
+    $("save-draft").disabled = true;
+    $("publish").textContent = "Publishing…";
     try {
       const result = await api({
         method: "PUT",
@@ -268,28 +329,36 @@
         body: JSON.stringify({ content, sha: state.sha })
       });
       state.sha = result.sha;
+      state.originalData = JSON.parse(content);
       state.saving = false;
-      // Anything typed while the request was running is still unsaved.
-      setDirty(JSON.stringify(state.data, null, 2) + "\n" !== content);
-      notice("Saved to GitHub. The page rebuilds in about a minute; then deploy the portfolio from System settings.", "success");
+      // Anything typed while the request was running remains an unpublished draft.
+      const hasMoreEdits = JSON.stringify(state.data, null, 2) + "\n" !== content;
+      if (!hasMoreEdits && draftEnabled) {
+        try { localStorage.removeItem(draftKey); } catch (_) {}
+      }
+      setDirty(hasMoreEdits);
+      if (hasMoreEdits && draftEnabled) saveDraft();
+      notice("Published to GitHub. The portfolio build will start shortly; then deploy the portfolio from System settings.", "success");
     } catch (error) {
       state.saving = false;
       setDirty(true);
       notice(error.message, "error");
     } finally {
-      $("save").textContent = "Publish changes";
+      $("publish").textContent = "Publish to portfolio";
     }
   });
 
   window.addEventListener("beforeunload", event => {
-    if (state.dirty) { event.preventDefault(); event.returnValue = ""; }
+    if (state.dirty && !state.draftSaved) { event.preventDefault(); event.returnValue = ""; }
   });
 
   async function start() {
     try {
       const result = await api();
       state.data = JSON.parse(result.content);
+      state.originalData = JSON.parse(JSON.stringify(state.data));
       state.sha = result.sha;
+      restoreLocalDraft(result.sha);
       if (schema.some(section => section.groups.some(group => group.path.some(key => !state.data[key])))) {
         throw new Error("The portfolio repository does not have these settings yet. Merge and build its latest changes first.");
       }
@@ -303,6 +372,7 @@
         $("section-list").appendChild(button);
       });
       renderSection();
+      if (state.dirty) setDirty(true);
       $("workspace").hidden = false;
       $("workspace-tabs").hidden = false;
     } catch (error) {
