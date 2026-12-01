@@ -5,6 +5,15 @@
   const LOCAL_KEY = "rabinotes-local-posts-v1";
   const $ = id => document.getElementById(id);
   const state = { posts: [], sha: null, selected: null, isNew: false };
+  const mathJaxScript = document.querySelector('script[src*="tex-chtml.js"]');
+  const mathJaxLoaded = window.MathJax?.startup?.promise
+    ? Promise.resolve()
+    : mathJaxScript
+      ? new Promise((resolve, reject) => {
+          mathJaxScript.addEventListener("load", resolve, { once: true });
+          mathJaxScript.addEventListener("error", () => reject(new Error("MathJax could not load. Check your internet connection or content blocker.")), { once: true });
+        })
+      : Promise.reject(new Error("MathJax script was not found on this page."));
 
   function notice(message, type = "") {
     const el = $("notice");
@@ -368,12 +377,9 @@
       $("rich-editor").hidden = true;
       $("preview-toggle").textContent = "Back to editor";
       try {
-        if (window.MathJax?.startup?.promise) {
-          await window.MathJax.startup.promise;
-          await window.MathJax.typesetPromise([preview]);
-        } else {
-          throw new Error("MathJax has not loaded. Check the network connection or content blocker and try again.");
-        }
+        await mathJaxLoaded;
+        await window.MathJax.startup.promise;
+        await window.MathJax.typesetPromise([preview]);
       } catch (error) {
         console.error("MathJax preview rendering failed:", error);
         notice("Equation rendering failed: " + error.message, "error");
