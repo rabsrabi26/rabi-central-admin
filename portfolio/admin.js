@@ -121,12 +121,77 @@
     return group;
   }
 
+
+  function htmlEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  }
+
+  function previewRich(value) {
+    return htmlEscape(value).replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(\S(?:[^*]*\S)?)\*/g, '<em>$1</em>');
+  }
+
+  function previewField([key, label, type, options], target) {
+    const value = target?.[key];
+    if (type === "items") {
+      const items = Array.isArray(value) ? value : [];
+      if (!items.length) return "";
+      return '<div class="pv-group"><h3>' + htmlEscape(label) + '</h3>' + items.map((item, index) => {
+        const title = item?.[options.title] || options.noun || ("Item " + (index + 1));
+        const body = options.fields.map(field => previewField(field, item)).join("");
+        return '<article class="pv-card"><h4>' + previewRich(title) + '</h4>' + body + '</article>';
+      }).join("") + '</div>';
+    }
+    if (type === "tags" || type === "lines") {
+      const rows = Array.isArray(value) ? value : [];
+      if (!rows.length) return "";
+      if (type === "tags") return '<div class="pv-tags">' + rows.map(v => '<span>' + previewRich(v) + '</span>').join("") + '</div>';
+      return '<ul>' + rows.map(v => '<li>' + previewRich(v) + '</li>').join("") + '</ul>';
+    }
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    if (type === "area") return '<p>' + text.split(/\n+/).map(previewRich).join("</p><p>") + '</p>';
+    if (type === "url" && /^https?:\/\//i.test(text)) return '<p><a href="' + htmlEscape(text) + '" target="_blank" rel="noopener">' + htmlEscape(text) + '</a></p>';
+    return '<p><span class="pv-label">' + htmlEscape(label) + '</span>' + previewRich(text) + '</p>';
+  }
+
+  function renderPreview() {
+    if (!state.data || !schema[state.section]) return;
+    const section = schema[state.section];
+    const content = section.groups.map(group => {
+      const target = group.path.reduce((value, key) => value?.[key], state.data);
+      return group.fields.map(field => previewField(field, target)).join("");
+    }).join("");
+    const heading = htmlEscape(section.label);
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <link rel="stylesheet" href="https://rabsrabi.com/assets/brand/tokens.css">
+      <link rel="stylesheet" href="https://rabsrabi.com/assets/style.css">
+      <style>
+        :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:26px 20px;background:#F3F6FA;color:#10202D;font:15px/1.7 'Instrument Sans',Arial,sans-serif}
+        .pv-wrap{max-width:760px;margin:0 auto}.pv-brand{font:700 17px 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.04em;margin-bottom:28px;color:#10202D}
+        .pv-eyebrow{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#067A6C;margin-bottom:8px}
+        h1{font:700 clamp(28px,5vw,42px)/1.1 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.04em;margin:0 0 20px;color:#10202D}
+        h3{font:700 18px 'Bricolage Grotesque',Arial,sans-serif;margin:0 0 10px}h4{font:600 15px 'Bricolage Grotesque',Arial,sans-serif;margin:0 0 8px}
+        p{margin:0 0 12px;color:#435463;overflow-wrap:anywhere}ul{padding-left:20px;color:#435463}li{margin:5px 0}
+        .pv-card{background:#fff;border:1px solid #dce4eb;border-radius:13px;padding:17px;margin:10px 0}
+        .pv-group{margin:20px 0}.pv-label{display:block;color:#687989;font:600 10px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+        .pv-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pv-tags span{border:1px solid #dce4eb;border-radius:99px;padding:4px 10px;color:#067A6C;font-size:12px;background:#fff}
+        a{color:#067A6C}.pv-empty{padding:24px;border:1px dashed #cbd6df;border-radius:12px;color:#687989;text-align:center}
+        @media(max-width:480px){body{padding:20px 15px}.pv-card{padding:14px}}
+      </style></head><body><main class="pv-wrap"><div class="pv-brand">rabs<span style="color:#067A6C">rabi</span></div>
+      <div class="pv-eyebrow">Portfolio / ${heading}</div><h1>${heading}</h1>${content || '<div class="pv-empty">This section has no content yet.</div>'}
+      </main></body></html>`;
+    $("portfolio-preview").srcdoc = html;
+  }
+
   function renderSection() {
     const section = schema[state.section];
     [...$("section-list").children].forEach((button, i) => {
       button.classList.toggle("active", i === state.section);
       button.setAttribute("aria-current", i === state.section ? "true" : "false");
     });
+    renderPreview();
     const fields = $("fields");
     fields.replaceChildren(element("h2", "", section.label));
     section.groups.forEach(group => {
@@ -155,6 +220,25 @@
     }
     return null;
   }
+
+  $("portfolio-form").addEventListener("input", renderPreview);
+
+  document.querySelectorAll("[data-workspace-view]").forEach(button => button.addEventListener("click", () => {
+    $("workspace").dataset.mobileView = button.dataset.workspaceView;
+    document.querySelectorAll("[data-workspace-view]").forEach(tab => {
+      const active = tab === button;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+  }));
+  document.querySelectorAll("[data-preview-device]").forEach(button => button.addEventListener("click", () => {
+    $("preview-stage").classList.toggle("is-mobile", button.dataset.previewDevice === "mobile");
+    document.querySelectorAll("[data-preview-device]").forEach(tab => {
+      const active = tab === button;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+  }));
 
   $("portfolio-form").addEventListener("submit", async event => {
     event.preventDefault();
