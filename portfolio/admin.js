@@ -32,6 +32,7 @@
   function setDirty(dirty) {
     state.dirty = dirty;
     $("save").disabled = !dirty || state.saving;
+    if (!state.restoreFrom) $("save").textContent = "Publish changes";
     $("save-status").textContent = dirty ? "You have unsaved changes." : "No unsaved changes.";
   }
 
@@ -157,11 +158,11 @@
     return '<p><span class="pv-label">' + htmlEscape(label) + '</span>' + previewRich(text) + '</p>';
   }
 
-  function renderPreview() {
-    if (!state.data || !schema[state.section]) return;
-    const section = schema[state.section];
+  function renderPreview(data = state.data, sectionIndex = state.section) {
+    if (!data || !schema[sectionIndex]) return;
+    const section = schema[sectionIndex];
     const content = section.groups.map(group => {
-      const target = group.path.reduce((value, key) => value?.[key], state.data);
+      const target = group.path.reduce((value, key) => value?.[key], data);
       return group.fields.map(field => previewField(field, target)).join("");
     }).join("");
     const heading = htmlEscape(section.label);
@@ -184,6 +185,153 @@
       <div class="pv-eyebrow">Portfolio / ${heading}</div><h1>${heading}</h1>${content || '<div class="pv-empty">This section has no content yet.</div>'}
       </main></body></html>`;
     $("portfolio-preview").srcdoc = html;
+  }
+
+
+  async function historyApi(version = "") {
+    const url = "/?route=portfolio-history-api" + (version ? "&version=" + encodeURIComponent(version) : "");
+    const response = await fetch(url, { credentials: "same-origin" });
+    const result = await response.json().catch(() => null);
+    if (response.status === 401) throw new Error("Your sign-in has expired. Sign in again, then reopen Revision history.");
+    if (!response.ok || !result) throw new Error(result?.error || "Could not load revision history.");
+    return result;
+  }
+
+  function readPath(value, path) {
+    return path.reduce((current, key) => current?.[key], value);
+  }
+
+  function changedSections(previous, selected) {
+    if (!previous) return [];
+    return schema.filter(section => {
+      const before = section.groups.map(group => readPath(previous, group.path));
+      const after = section.groups.map(group => readPath(selected, group.path));
+      return JSON.stringify(before) !== JSON.stringify(after);
+    }).map(section => section.label);
+  }
+
+  function historyDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, {
+      year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  let historyVersions = [];
+  let inspectedVersion = null;
+  let inspectedData = null;
+
+  async function loadHistory() {
+    const panel = $("history-panel");
+    if (!panel) return;
+    panel.hidden = false;
+    $("history-loading").hidden = false;
+    $("history-loading").textContent = "Loading saved versions…";
+    $("history-list").replaceChildren();
+    $("history-detail").replaceChildren(element("p", "hint", "Choose a version to inspect its details and preview."));
+    try {
+      const result = await historyApi();
+      historyVersions = result.versions || [];
+      $("history-loading").hidden = true;
+      if (!historyVersions.length) {
+        $("history-list").appendChild(element("p", "hint", "No published versions were found."));
+        return;
+      }
+      historyVersions.forEach((version, index) => {
+        const button = element("button", "history-version");
+        button.type = "button";
+        button.dataset.version = version.sha;
+        button.append(
+          element("strong", "", version.message.split("\n")[0]),
+          element("span", "", historyDate(version.date) + " · " + version.author)
+        );
+        button.addEventListener("click", () => inspectVersion(version));
+        $("history-list").appendChild(button);
+        if (index === 0) button.setAttribute("aria-label", "Latest version: " + version.message);
+      });
+    } catch (error) {
+      $("history-loading").textContent = error.message;
+    }
+  }
+
+  async function inspectVersion(version) {
+    $("history-detail").replaceChildren(element("p", "hint", "Loading this version…"));
+    [...$("history-list").children].forEach(button => button.classList.toggle("active", button.dataset.version === version.sha));
+    try {
+      const selected = await historyApi(version.sha);
+      const selectedData = JSON.parse(selected.content);
+      let previousData = null;
+      if (version.parent) {
+        try {
+          const previous = await historyApi(version.parent);
+          previousData = JSON.parse(previous.content);
+        } catch (_) { /* The first tracked version may not have a readable parent file. */ }
+      }
+      inspectedVersion = version;
+      inspectedData = selectedData;
+      const changed = changedSections(previousData, selectedData);
+      const detail = $("history-detail");
+      detail.replaceChildren();
+      detail.appendChild(element("h3", "", version.message.split("\n")[0]));
+      const meta = element("div", "history-meta");
+      meta.append(
+        element("span", "", historyDate(version.date)),
+        element("span", "", "By " + version.author),
+        element("span", "", version.sha.slice(0, 7))
+      );
+      detail.appendChild(meta);
+      detail.appendChild(element("p", "hint", "Sections changed in this revision"));
+      const tags = element("div", "history-sections");
+      (changed.length ? changed : ["No section-level difference detected"]).forEach(label => tags.appendChild(element("span", "history-section-tag", label)));
+      detail.appendChild(tags);
+      const frame = element("iframe", "history-preview");
+      frame.title = "Preview of selected historical portfolio version";
+      frame.setAttribute("sandbox", "allow-same-origin");
+      detail.appendChild(frame);
+      const actions = element("div", "history-actions");
+      const previewButton = element("button", "btn", "Preview selected version");
+      previewButton.type = "button";
+      previewButton.addEventListener("click", () => {
+        frame.srcdoc = buildHistoryPreview(selectedData, state.section);
+      });
+      const restoreButton = element("button", "btn primary", "Restore this version");
+      restoreButton.type = "button";
+      restoreButton.disabled = JSON.stringify(selectedData) === JSON.stringify(state.data);
+      restoreButton.addEventListener("click", () => {
+        if (state.dirty && !confirm("You have unpublished edits. Discard them and load this historical version?")) return;
+        if (!confirm("Load this older version into the editor? It will not publish immediately. You can review it and publish it as a new revision.")) return;
+        state.data = JSON.parse(JSON.stringify(selectedData));
+        state.restoreFrom = version.sha;
+        setDirty(true);
+        renderSection();
+        $("history-panel").hidden = true;
+        $("save").textContent = "Publish restored version";
+        notice("Historical version loaded into the editor. Review the content and preview, then publish to create a new revision.", "success");
+      });
+      actions.append(previewButton, restoreButton);
+      detail.appendChild(actions);
+      frame.srcdoc = buildHistoryPreview(selectedData, state.section);
+    } catch (error) {
+      $("history-detail").replaceChildren(element("p", "hint", error.message));
+    }
+  }
+
+  function buildHistoryPreview(data, sectionIndex) {
+    const prior = state.data;
+    state.data = data;
+    renderPreview(data, sectionIndex);
+    const html = $("portfolio-preview").srcdoc;
+    state.data = prior;
+    renderPreview();
+    return html;
+  }
+
+  if ($("history-open")) {
+    $("history-open").addEventListener("click", loadHistory);
+    $("history-close").addEventListener("click", () => {
+      $("history-panel").hidden = true;
+      renderPreview();
+    });
   }
 
   function renderSection() {
@@ -268,6 +416,7 @@
         body: JSON.stringify({ content, sha: state.sha })
       });
       state.sha = result.sha;
+      state.restoreFrom = null;
       state.saving = false;
       // Anything typed while the request was running is still unsaved.
       setDirty(JSON.stringify(state.data, null, 2) + "\n" !== content);
@@ -277,7 +426,7 @@
       setDirty(true);
       notice(error.message, "error");
     } finally {
-      $("save").textContent = "Publish changes";
+      $("save").textContent = state.restoreFrom ? "Publish restored version" : "Publish changes";
     }
   });
 

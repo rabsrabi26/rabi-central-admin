@@ -161,6 +161,12 @@ if (($_GET['route'] ?? '') === 'notes-api') {
     exit;
 }
 // ---------------------------------------------------------------------------
+// Portfolio revision history API (read-only GitHub commit history).
+if (($_GET['route'] ?? '') === 'portfolio-history-api') {
+    require __DIR__ . '/portfolio/history.php';
+    portfolio_history_api();
+}
+
 // Portfolio API (portfolio/api.php)
 // ---------------------------------------------------------------------------
 
