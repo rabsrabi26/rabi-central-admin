@@ -54,9 +54,27 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
   <main class="shell" id="main">
     <div class="page-heading">
       <div><div class="eyebrow">Content management</div><h1><?= $pageTitle ?></h1><p class="subheading"><?= $pageIntro ?></p></div>
-      <a class="btn" href="/">&larr; Dashboard</a>
+      <div class="heading-actions">
+        <?php if ($area === 'updates'): ?><button type="button" class="btn" id="history-open">Revision history</button><?php endif; ?>
+        <a class="btn" href="/">&larr; Dashboard</a>
+      </div>
     </div>
     <div id="notice" class="notice" role="status" hidden></div>
+    <?php if ($area === 'updates'): ?>
+    <section class="history-panel" id="history-panel" hidden aria-labelledby="history-title">
+      <div class="history-head">
+        <div><div class="eyebrow">GitHub versions</div><h2 id="history-title">Revision history</h2><p class="hint">Each successful portfolio publish is saved as a version. Older versions remain available after a restore.</p></div>
+        <button type="button" class="btn" id="history-close">Close</button>
+      </div>
+      <p class="hint" id="history-loading">Loading saved versions…</p>
+      <div class="history-layout">
+        <div class="history-list" id="history-list" aria-label="Saved portfolio versions"></div>
+        <div class="history-detail" id="history-detail" aria-live="polite">
+          <p class="hint">Choose a version to inspect its details and preview.</p>
+        </div>
+      </div>
+    </section>
+    <?php endif; ?>
     <p id="loading" class="hint">Loading your portfolio&hellip;</p>
     <div class="mobile-workspace-tabs" id="workspace-tabs" hidden role="group" aria-label="Workspace view">
       <button type="button" class="btn active" data-workspace-view="editor" aria-pressed="true">Editor</button>
