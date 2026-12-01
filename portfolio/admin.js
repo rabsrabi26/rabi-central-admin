@@ -35,7 +35,10 @@
     state.dirty = dirty;
     if (dirty) state.draftSaved = false;
     $("publish").disabled = !dirty || state.saving;
-    $("save-draft").disabled = !dirty || state.saving;
+    if ($("save-draft")) {
+      $("save-draft").disabled = !dirty || state.saving;
+      if (dirty) $("save-draft").textContent = "Save draft";
+    }
     $("save-status").textContent = dirty
       ? (state.draftSaved ? "Draft saved in this browser." : "Unpublished changes.")
       : "No unpublished changes.";
@@ -314,13 +317,13 @@
     }
 
     const changed = changedSectionLabels(state.originalData, state.data);
-    const summary = changed.length ? changed.map(label => "• " + label).join("\\n") : "• Portfolio content";
-    if (!confirm("Publish these changes to your live portfolio?\\n\\nChanged sections:\\n" + summary + "\\n\\nThis will update the portfolio repository on GitHub.")) return;
+    const summary = changed.length ? changed.map(label => "• " + label).join("\n") : "• Portfolio content";
+    if (!confirm("Publish these changes to your live portfolio?\n\nChanged sections:\n" + summary + "\n\nThis will update the portfolio repository on GitHub.")) return;
 
     const content = JSON.stringify(state.data, null, 2) + "\n";
     state.saving = true;
     $("publish").disabled = true;
-    $("save-draft").disabled = true;
+    if ($("save-draft")) $("save-draft").disabled = true;
     $("publish").textContent = "Publishing…";
     try {
       const result = await api({
@@ -335,6 +338,8 @@
       const hasMoreEdits = JSON.stringify(state.data, null, 2) + "\n" !== content;
       if (!hasMoreEdits && draftEnabled) {
         try { localStorage.removeItem(draftKey); } catch (_) {}
+        state.draftSaved = false;
+        if ($("save-draft")) $("save-draft").textContent = "Save draft";
       }
       setDirty(hasMoreEdits);
       if (hasMoreEdits && draftEnabled) saveDraft();
