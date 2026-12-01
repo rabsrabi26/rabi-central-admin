@@ -26,7 +26,7 @@ $sections = array_values(array_filter(require __DIR__ . '/schema.php', fn($secti
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/assets/brand/brand.css?v=20261127">
   <link rel="stylesheet" href="/notes/admin.css">
-  <link rel="stylesheet" href="/portfolio/admin.css">
+  <link rel="stylesheet" href="/portfolio/admin.css?v=20261201-uniform">
   <script src="/assets/brand/brand.js?v=20261127"></script>
 </head>
 <body>
