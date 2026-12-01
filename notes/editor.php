@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/assets/brand/brand.css?v=20261127">
-  <link rel="stylesheet" href="/notes/admin.css">
+  <link rel="stylesheet" href="/notes/admin.css?v=20261201-consistency">
   <script src="/assets/brand/brand.js?v=20261127"></script>
   <script>
     window.MathJax = {
@@ -86,32 +86,32 @@
               <label>Reading time<input id="read" maxlength="30" placeholder="4 min read"></label>
             </div>
             <label>Short description<textarea id="description" rows="2" maxlength="240" placeholder="A short summary shown on the homepage"></textarea></label>
-            <div class="body-label"><label for="rich-editor">Post body <span>Rich text editor — no HTML needed</span></label><button type="button" id="preview-toggle" class="text-button">Preview</button></div>
+            <div class="body-label"><label for="rich-editor">Post body <span>Rich text editor — no HTML needed</span></label><button type="button" id="preview-toggle" class="btn quiet text-button">Preview</button></div>
             <div class="editor-toolbar" role="toolbar" aria-label="Text formatting">
-              <button type="button" data-command="bold" title="Bold"><strong>B</strong></button>
-              <button type="button" data-command="italic" title="Italic"><em>I</em></button>
-              <button type="button" data-command="underline" title="Underline"><u>U</u></button>
+              <button type="button" class="btn" data-command="bold" title="Bold"><strong>B</strong></button>
+              <button type="button" class="btn" data-command="italic" title="Italic"><em>I</em></button>
+              <button type="button" class="btn" data-command="underline" title="Underline"><u>U</u></button>
               <span class="toolbar-divider"></span>
-              <button type="button" data-block="h2" title="Heading">H2</button>
-              <button type="button" data-block="h3" title="Subheading">H3</button>
-              <button type="button" data-block="p" title="Paragraph">¶</button>
+              <button type="button" class="btn" data-block="h2" title="Heading">H2</button>
+              <button type="button" class="btn" data-block="h3" title="Subheading">H3</button>
+              <button type="button" class="btn" data-block="p" title="Paragraph">¶</button>
               <span class="toolbar-divider"></span>
-              <button type="button" data-command="insertUnorderedList" title="Bullet list">• List</button>
-              <button type="button" data-command="insertOrderedList" title="Numbered list">1. List</button>
-              <button type="button" data-command="formatBlock" data-value="blockquote" title="Quote">❝ Quote</button>
-              <button type="button" data-command="formatBlock" data-value="pre" title="Code block">&lt;/&gt;</button>
+              <button type="button" class="btn" data-command="insertUnorderedList" title="Bullet list">• List</button>
+              <button type="button" class="btn" data-command="insertOrderedList" title="Numbered list">1. List</button>
+              <button type="button" class="btn" data-command="formatBlock" data-value="blockquote" title="Quote">❝ Quote</button>
+              <button type="button" class="btn" data-command="formatBlock" data-value="pre" title="Code block">&lt;/&gt;</button>
               <span class="toolbar-divider"></span>
-              <button type="button" id="insert-link" title="Insert link">Link</button>
-              <button type="button" id="insert-inline-math" title="Insert inline LaTeX">ƒ(x)</button>
-              <button type="button" id="insert-equation" title="Insert a display equation">Σ Equation</button>
+              <button type="button" class="btn" id="insert-link" title="Insert link">Link</button>
+              <button type="button" class="btn" id="insert-inline-math" title="Insert inline LaTeX">ƒ(x)</button>
+              <button type="button" class="btn" id="insert-equation" title="Insert a display equation">Σ Equation</button>
               <span class="toolbar-divider"></span>
-              <button type="button" id="upload-image" title="Upload an image from your computer">Upload image</button>
-              <button type="button" id="insert-image-url" title="Insert an image from a URL">Image URL</button>
+              <button type="button" class="btn" id="upload-image" title="Upload an image from your computer">Upload image</button>
+              <button type="button" class="btn" id="insert-image-url" title="Insert an image from a URL">Image URL</button>
               <span class="toolbar-divider"></span>
-              <button type="button" id="replace-image-upload" title="Replace the selected image with an uploaded image" disabled>Replace image</button>
-              <button type="button" id="edit-image-url" title="Change the selected image URL" disabled>Change image URL</button>
-              <button type="button" id="remove-image" title="Remove the selected image" disabled>Remove image</button>
-              <button type="button" data-command="removeFormat" title="Clear formatting">Clear</button>
+              <button type="button" class="btn" id="replace-image-upload" title="Replace the selected image with an uploaded image" disabled>Replace image</button>
+              <button type="button" class="btn" id="edit-image-url" title="Change the selected image URL" disabled>Change image URL</button>
+              <button type="button" class="btn" id="remove-image" title="Remove the selected image" disabled>Remove image</button>
+              <button type="button" class="btn" data-command="removeFormat" title="Clear formatting">Clear</button>
             </div>
             <div id="rich-editor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post content" data-placeholder="Start writing your article here..."></div>
             <textarea id="body" hidden></textarea>
