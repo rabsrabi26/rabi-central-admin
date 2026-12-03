@@ -46,8 +46,13 @@
 
   function changedSectionLabels(before, after) {
     return schema.filter(section => section.groups.some(group => {
-      const read = (data) => group.path.reduce((value, key) => value?.[key], data);
-      return JSON.stringify(read(before)) !== JSON.stringify(read(after));
+      const read = data => group.path.reduce((value, key) => value?.[key], data);
+      const beforeTarget = read(before);
+      const afterTarget = read(after);
+
+      return group.fields.some(([key]) =>
+        JSON.stringify(beforeTarget?.[key]) !== JSON.stringify(afterTarget?.[key])
+      );
     })).map(section => section.label);
   }
 
@@ -234,6 +239,7 @@
         h3{font:700 18px 'Bricolage Grotesque',Arial,sans-serif;margin:0 0 10px}h4{font:600 15px 'Bricolage Grotesque',Arial,sans-serif;margin:0 0 8px}
         p{margin:0 0 12px;color:#435463;overflow-wrap:anywhere}ul{padding-left:20px;color:#435463}li{margin:5px 0}
         .pv-card{background:#fff;border:1px solid #dce4eb;border-radius:13px;padding:17px;margin:10px 0}
+        .rv{opacity:1!important;transform:none!important}
         .pv-group{margin:20px 0}.pv-label{display:block;color:#687989;font:600 10px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
         .pv-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pv-tags span{border:1px solid #dce4eb;border-radius:99px;padding:4px 10px;color:#067A6C;font-size:12px;background:#fff}
         a{color:#067A6C}.pv-empty{padding:24px;border:1px dashed #cbd6df;border-radius:12px;color:#687989;text-align:center}
@@ -378,7 +384,6 @@
         $("section-list").appendChild(button);
       });
       renderSection();
-      if (state.dirty) setDirty(true);
       $("workspace").hidden = false;
       $("workspace-tabs").hidden = false;
     } catch (error) {
