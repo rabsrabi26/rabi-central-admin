@@ -217,3 +217,14 @@
     min-height:44px;
   }
 }
+
+
+/* Separate local draft storage from the publish action. */
+.save-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.publish-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.publish-actions .btn { min-width:132px; }
+@media (max-width:560px) {
+  .save-row { align-items:stretch; }
+  .publish-actions { display:grid; grid-template-columns:1fr; width:100%; }
+  .publish-actions .btn { width:100%; }
+}
